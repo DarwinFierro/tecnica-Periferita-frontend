@@ -20,6 +20,13 @@ export class TaskService {
     );
   }
 
+  getById(id: number): Observable<Task> {
+    return this.http.get<ApiResponse<Task>>(`${this.apiUrl}/${id}`).pipe(
+      map((response) => response.data),
+      catchError((error: HttpErrorResponse) => this.handleError(error))
+    );
+  }
+
   private handleError(error: HttpErrorResponse) {
     let message = 'Ocurrió un error inesperado. Intenta nuevamente.';
 

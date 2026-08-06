@@ -95,4 +95,58 @@ describe('TaskService', () => {
     const req = httpMock.expectOne(apiUrl);
     req.error(new ProgressEvent('timeout'), { status: 0, statusText: 'Unknown Error' });
   });
+
+  it('getById() debe retornar la tarea cuando la petición es exitosa', () => {
+    const mockTask: Task = {
+      id: 1,
+      title: 'Tarea de prueba',
+      description: null,
+      status: 1,
+      createdAt: '2026-08-05T10:00:00.000Z',
+      updatedAt: '2026-08-05T10:00:00.000Z'
+    };
+    const mockResponse: ApiResponse<Task> = {
+      success: true,
+      message: 'Operación exitosa',
+      data: mockTask
+    };
+
+    service.getById(1).subscribe((task) => {
+      expect(task).toEqual(mockTask);
+    });
+
+    const req = httpMock.expectOne(`${apiUrl}/1`);
+    expect(req.request.method).toBe('GET');
+    req.flush(mockResponse);
+  });
+
+  it('getById() debe mapear un error 404 a un mensaje descriptivo', () => {
+    service.getById(999).subscribe({
+      next: () => fail('se esperaba un error'),
+      error: (error: Error) => {
+        expect(error.message).toBe('El recurso solicitado no existe.');
+      }
+    });
+
+    const req = httpMock.expectOne(`${apiUrl}/999`);
+    req.flush(
+      { success: false, message: 'Tarea no encontrada' },
+      { status: 404, statusText: 'Not Found' }
+    );
+  });
+
+  it('getById() debe mapear un error 500 a un mensaje descriptivo', () => {
+    service.getById(1).subscribe({
+      next: () => fail('se esperaba un error'),
+      error: (error: Error) => {
+        expect(error.message).toBe('Error interno del servidor. Intenta más tarde.');
+      }
+    });
+
+    const req = httpMock.expectOne(`${apiUrl}/1`);
+    req.flush(
+      { success: false, message: 'Error del servidor' },
+      { status: 500, statusText: 'Internal Server Error' }
+    );
+  });
 });
