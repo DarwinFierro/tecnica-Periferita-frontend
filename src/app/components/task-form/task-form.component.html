@@ -10,12 +10,6 @@
         </div>
 
         <div class="modal-body">
-          @if (errorMessage) {
-            <div class="alert alert-danger" role="alert">
-              {{ errorMessage }}
-            </div>
-          }
-
           @if (statusLoadError) {
             <div class="alert alert-warning" role="alert">
               No se pudieron cargar los estados: {{ statusLoadError }}

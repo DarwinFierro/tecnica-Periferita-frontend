@@ -1,11 +1,10 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 
 import { TaskService } from '../../services/task.service';
+import { AlertService } from '../../services/alert.service';
 import { Task } from '../../models/task.model';
 import { TaskTableComponent } from '../task-table/task-table.component';
 import { TaskFormComponent } from '../task-form/task-form.component';
-
-const SUCCESS_MESSAGE_DURATION_MS = 4000;
 
 @Component({
   selector: 'app-task-list',
@@ -19,9 +18,11 @@ export class TaskListComponent implements OnInit {
   tasks: Task[] = [];
   loading = false;
   errorMessage: string | null = null;
-  successMessage: string | null = null;
 
-  constructor(private taskService: TaskService) {}
+  constructor(
+    private taskService: TaskService,
+    private alertService: AlertService
+  ) {}
 
   ngOnInit(): void {
     this.loadTasks();
@@ -53,17 +54,19 @@ export class TaskListComponent implements OnInit {
 
   onTaskSaved(task: Task): void {
     const index = this.tasks.findIndex((t) => t.id === task.id);
-    const isNew = index === -1;
 
-    this.tasks = isNew ? [task, ...this.tasks] : this.tasks.map((t, i) => (i === index ? task : t));
-
-    this.showSuccessMessage(isNew ? 'Tarea creada correctamente.' : 'Tarea actualizada correctamente.');
+    this.tasks = index === -1 ? [task, ...this.tasks] : this.tasks.map((t, i) => (i === index ? task : t));
   }
 
-  private showSuccessMessage(message: string): void {
-    this.successMessage = message;
-    setTimeout(() => {
-      this.successMessage = null;
-    }, SUCCESS_MESSAGE_DURATION_MS);
+  onDeleteTask(task: Task): void {
+    this.taskService.delete(task.id).subscribe({
+      next: () => {
+        this.tasks = this.tasks.filter((t) => t.id !== task.id);
+        this.alertService.success('Tarea eliminada correctamente.');
+      },
+      error: (error: Error) => {
+        this.alertService.error(error.message);
+      }
+    });
   }
 }

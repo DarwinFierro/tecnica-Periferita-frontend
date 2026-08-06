@@ -36,9 +36,26 @@
             <td>{{ task.createdAt | date: 'short' }}</td>
             <td>{{ task.updatedAt | date: 'short' }}</td>
             <td class="text-end">
-              <button type="button" class="btn btn-sm btn-outline-primary" (click)="edit.emit(task)">
-                Editar
-              </button>
+              <div class="btn-group" role="group">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-primary"
+                  (click)="edit.emit(task)"
+                  title="Editar"
+                  aria-label="Editar tarea"
+                >
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  (click)="onDeleteClick(task)"
+                  title="Eliminar"
+                  aria-label="Eliminar tarea"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
             </td>
           </tr>
         }

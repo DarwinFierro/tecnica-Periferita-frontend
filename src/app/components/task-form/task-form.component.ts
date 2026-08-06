@@ -5,6 +5,7 @@ import { Modal } from 'bootstrap';
 
 import { TaskService } from '../../services/task.service';
 import { StatusService } from '../../services/status.service';
+import { AlertService } from '../../services/alert.service';
 import { Status, Task } from '../../models/task.model';
 
 type FormMode = 'create' | 'edit';
@@ -26,7 +27,6 @@ export class TaskFormComponent implements OnInit {
   statusLoadError: string | null = null;
 
   submitting = false;
-  errorMessage: string | null = null;
 
   form = this.fb.group({
     title: ['', [Validators.required, Validators.maxLength(100)]],
@@ -37,7 +37,8 @@ export class TaskFormComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private taskService: TaskService,
-    private statusService: StatusService
+    private statusService: StatusService,
+    private alertService: AlertService
   ) {}
 
   ngOnInit(): void {
@@ -70,7 +71,6 @@ export class TaskFormComponent implements OnInit {
   openForCreate(): void {
     this.mode = 'create';
     this.editingTaskId = null;
-    this.errorMessage = null;
     this.resetForm();
   }
 
@@ -78,7 +78,6 @@ export class TaskFormComponent implements OnInit {
   openForEdit(task: Task): void {
     this.mode = 'edit';
     this.editingTaskId = task.id;
-    this.errorMessage = null;
     this.form.reset({
       title: task.title,
       description: task.description ?? '',
@@ -93,8 +92,22 @@ export class TaskFormComponent implements OnInit {
       return;
     }
 
+    if (this.mode === 'edit') {
+      this.alertService
+        .confirm('¿Deseas guardar los cambios realizados en esta tarea?', 'Confirmar edición')
+        .then((confirmed) => {
+          if (confirmed) {
+            this.submit();
+          }
+        });
+      return;
+    }
+
+    this.submit();
+  }
+
+  private submit(): void {
     this.submitting = true;
-    this.errorMessage = null;
 
     const { title, description, status } = this.form.getRawValue();
     const dto = {
@@ -102,22 +115,23 @@ export class TaskFormComponent implements OnInit {
       description: description?.trim() || undefined,
       status: status!
     };
+    const isEdit = this.mode === 'edit' && this.editingTaskId !== null;
 
-    const request$ =
-      this.mode === 'edit' && this.editingTaskId !== null
-        ? this.taskService.update(this.editingTaskId, dto)
-        : this.taskService.create(dto);
+    const request$ = isEdit
+      ? this.taskService.update(this.editingTaskId!, dto)
+      : this.taskService.create(dto);
 
     request$.subscribe({
       next: (task) => {
         this.saved.emit(task);
         this.submitting = false;
+        this.alertService.success(isEdit ? 'Tarea actualizada correctamente.' : 'Tarea creada correctamente.');
         this.openForCreate();
         this.closeModal();
       },
       error: (error: Error) => {
-        this.errorMessage = error.message;
         this.submitting = false;
+        this.alertService.error(error.message);
       }
     });
   }

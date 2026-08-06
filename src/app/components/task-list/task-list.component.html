@@ -12,13 +12,6 @@
     </button>
   </div>
 
-  @if (successMessage) {
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-      {{ successMessage }}
-      <button type="button" class="btn-close" (click)="successMessage = null" aria-label="Cerrar"></button>
-    </div>
-  }
-
   <app-task-form (saved)="onTaskSaved($event)" />
 
   <app-task-table
@@ -26,5 +19,6 @@
     [loading]="loading"
     [errorMessage]="errorMessage"
     (edit)="onEditTask($event)"
+    (delete)="onDeleteTask($event)"
   />
 </div>

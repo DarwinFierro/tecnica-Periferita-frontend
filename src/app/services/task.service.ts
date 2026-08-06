@@ -41,4 +41,11 @@ export class TaskService {
       catchError((error: HttpErrorResponse) => mapHttpError(error))
     );
   }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<ApiResponse<null>>(`${this.apiUrl}/${id}`).pipe(
+      map(() => undefined),
+      catchError((error: HttpErrorResponse) => mapHttpError(error))
+    );
+  }
 }

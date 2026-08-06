@@ -235,4 +235,29 @@ describe('TaskService', () => {
       { status: 404, statusText: 'Not Found' }
     );
   });
+
+  it('delete() debe enviar una petición DELETE al recurso indicado', () => {
+    service.delete(5).subscribe((result) => {
+      expect(result).toBeUndefined();
+    });
+
+    const req = httpMock.expectOne(`${apiUrl}/5`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({ success: true, message: 'Operación exitosa', data: null });
+  });
+
+  it('delete() debe mapear un error 404 a un mensaje descriptivo', () => {
+    service.delete(999).subscribe({
+      next: () => fail('se esperaba un error'),
+      error: (error: Error) => {
+        expect(error.message).toBe('El recurso solicitado no existe.');
+      }
+    });
+
+    const req = httpMock.expectOne(`${apiUrl}/999`);
+    req.flush(
+      { success: false, message: 'Tarea no encontrada' },
+      { status: 404, statusText: 'Not Found' }
+    );
+  });
 });
