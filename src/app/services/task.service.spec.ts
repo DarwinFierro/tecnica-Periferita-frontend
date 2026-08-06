@@ -6,7 +6,7 @@ import {
 import { provideHttpClient } from '@angular/common/http';
 
 import { environment } from '../../environments/environment';
-import { ApiResponse, Task } from '../models/task.model';
+import { ApiResponse, CreateTaskDto, Task } from '../models/task.model';
 import { TaskService } from './task.service';
 
 describe('TaskService', () => {
@@ -147,6 +147,49 @@ describe('TaskService', () => {
     req.flush(
       { success: false, message: 'Error del servidor' },
       { status: 500, statusText: 'Internal Server Error' }
+    );
+  });
+
+  it('create() debe enviar el DTO por POST y retornar la tarea creada', () => {
+    const dto: CreateTaskDto = { title: 'Nueva tarea', status: 1 };
+    const mockTask: Task = {
+      id: 5,
+      title: 'Nueva tarea',
+      description: null,
+      status: 1,
+      createdAt: '2026-08-05T10:00:00.000Z',
+      updatedAt: '2026-08-05T10:00:00.000Z'
+    };
+    const mockResponse: ApiResponse<Task> = {
+      success: true,
+      message: 'Operación exitosa',
+      data: mockTask
+    };
+
+    service.create(dto).subscribe((task) => {
+      expect(task).toEqual(mockTask);
+    });
+
+    const req = httpMock.expectOne(apiUrl);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(dto);
+    req.flush(mockResponse);
+  });
+
+  it('create() debe mapear un error 400 al mensaje descriptivo del backend', () => {
+    const dto: CreateTaskDto = { title: '', status: 1 };
+
+    service.create(dto).subscribe({
+      next: () => fail('se esperaba un error'),
+      error: (error: Error) => {
+        expect(error.message).toBe('El campo title es obligatorio y debe tener entre 1 y 100 caracteres');
+      }
+    });
+
+    const req = httpMock.expectOne(apiUrl);
+    req.flush(
+      { success: false, message: 'El campo title es obligatorio y debe tener entre 1 y 100 caracteres' },
+      { status: 400, statusText: 'Bad Request' }
     );
   });
 });

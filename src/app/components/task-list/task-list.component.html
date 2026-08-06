@@ -1,5 +1,12 @@
 <div class="container py-4">
-  <h1 class="h3 mb-4">Gestión de Tareas</h1>
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Gestión de Tareas</h1>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#taskFormModal">
+      + Nueva tarea
+    </button>
+  </div>
+
+  <app-task-form (created)="onTaskCreated($event)" />
 
   <app-task-table [tasks]="tasks" [loading]="loading" [errorMessage]="errorMessage" />
 </div>

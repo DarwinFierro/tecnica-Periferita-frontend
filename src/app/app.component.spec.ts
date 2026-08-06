@@ -11,6 +11,7 @@ import { environment } from '../environments/environment';
 describe('AppComponent', () => {
   let httpMock: HttpTestingController;
   const tasksUrl = `${environment.apiUrl}/tasks`;
+  const statusUrl = `${environment.apiUrl}/status`;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -25,13 +26,18 @@ describe('AppComponent', () => {
     httpMock.verify();
   });
 
+  function flushPendingRequests(): void {
+    httpMock.expectOne(tasksUrl).flush({ success: true, message: 'OK', data: [] });
+    httpMock.expectOne(statusUrl).flush({ success: true, message: 'OK', data: [] });
+  }
+
   it('should create the app', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
 
     fixture.detectChanges();
-    httpMock.expectOne(tasksUrl).flush({ success: true, message: 'OK', data: [] });
+    flushPendingRequests();
   });
 
   it(`should have the 'tecnica-periferita-frontend' title`, () => {
@@ -40,13 +46,13 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('tecnica-periferita-frontend');
 
     fixture.detectChanges();
-    httpMock.expectOne(tasksUrl).flush({ success: true, message: 'OK', data: [] });
+    flushPendingRequests();
   });
 
   it('should render the task list heading', () => {
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    httpMock.expectOne(tasksUrl).flush({ success: true, message: 'OK', data: [] });
+    flushPendingRequests();
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain('Gestión de Tareas');

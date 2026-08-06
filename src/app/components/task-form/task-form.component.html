@@ -1,0 +1,89 @@
+<div class="modal fade" id="taskFormModal" tabindex="-1" aria-labelledby="taskFormModalLabel" aria-hidden="true" #modalRef>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="taskFormModalLabel">Nueva tarea</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body">
+          @if (errorMessage) {
+            <div class="alert alert-danger" role="alert">
+              {{ errorMessage }}
+            </div>
+          }
+
+          @if (statusLoadError) {
+            <div class="alert alert-warning" role="alert">
+              No se pudieron cargar los estados: {{ statusLoadError }}
+            </div>
+          }
+
+          <div class="mb-3">
+            <label for="title" class="form-label">Título *</label>
+            <input
+              id="title"
+              type="text"
+              class="form-control"
+              formControlName="title"
+              [class.is-invalid]="title.invalid && title.touched"
+            />
+            @if (title.invalid && title.touched) {
+              <div class="invalid-feedback">
+                @if (title.errors?.['required']) {
+                  El título es obligatorio.
+                } @else if (title.errors?.['maxlength']) {
+                  El título no puede superar los 100 caracteres.
+                }
+              </div>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label for="description" class="form-label">Descripción</label>
+            <textarea
+              id="description"
+              class="form-control"
+              rows="2"
+              formControlName="description"
+              [class.is-invalid]="description.invalid && description.touched"
+            ></textarea>
+            @if (description.invalid && description.touched) {
+              <div class="invalid-feedback">
+                La descripción no puede superar los 500 caracteres.
+              </div>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label for="status" class="form-label">Estado *</label>
+            <select
+              id="status"
+              class="form-select"
+              formControlName="status"
+              [class.is-invalid]="status.invalid && status.touched"
+            >
+              @for (option of statusOptions; track option.id) {
+                <option [ngValue]="option.id">{{ option.name }}</option>
+              }
+            </select>
+            @if (status.invalid && status.touched) {
+              <div class="invalid-feedback">El estado es obligatorio.</div>
+            }
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="submitting">
+            @if (submitting) {
+              <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+            }
+            Crear tarea
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
