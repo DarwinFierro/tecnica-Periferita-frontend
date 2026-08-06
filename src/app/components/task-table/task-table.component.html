@@ -23,6 +23,7 @@
           <th scope="col">Estado</th>
           <th scope="col">Creado</th>
           <th scope="col">Actualizado</th>
+          <th scope="col"></th>
         </tr>
       </thead>
       <tbody>
@@ -34,6 +35,11 @@
             <td>{{ task.status }}</td>
             <td>{{ task.createdAt | date: 'short' }}</td>
             <td>{{ task.updatedAt | date: 'short' }}</td>
+            <td class="text-end">
+              <button type="button" class="btn btn-sm btn-outline-primary" (click)="edit.emit(task)">
+                Editar
+              </button>
+            </td>
           </tr>
         }
       </tbody>

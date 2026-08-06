@@ -6,7 +6,7 @@ import {
 import { provideHttpClient } from '@angular/common/http';
 
 import { environment } from '../../environments/environment';
-import { ApiResponse, CreateTaskDto, Task } from '../models/task.model';
+import { ApiResponse, CreateTaskDto, Task, UpdateTaskDto } from '../models/task.model';
 import { TaskService } from './task.service';
 
 describe('TaskService', () => {
@@ -190,6 +190,49 @@ describe('TaskService', () => {
     req.flush(
       { success: false, message: 'El campo title es obligatorio y debe tener entre 1 y 100 caracteres' },
       { status: 400, statusText: 'Bad Request' }
+    );
+  });
+
+  it('update() debe enviar el DTO por PUT y retornar la tarea actualizada', () => {
+    const dto: UpdateTaskDto = { title: 'Tarea editada', status: 2 };
+    const mockTask: Task = {
+      id: 5,
+      title: 'Tarea editada',
+      description: null,
+      status: 2,
+      createdAt: '2026-08-05T10:00:00.000Z',
+      updatedAt: '2026-08-05T11:00:00.000Z'
+    };
+    const mockResponse: ApiResponse<Task> = {
+      success: true,
+      message: 'Operación exitosa',
+      data: mockTask
+    };
+
+    service.update(5, dto).subscribe((task) => {
+      expect(task).toEqual(mockTask);
+    });
+
+    const req = httpMock.expectOne(`${apiUrl}/5`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual(dto);
+    req.flush(mockResponse);
+  });
+
+  it('update() debe mapear un error 404 a un mensaje descriptivo', () => {
+    const dto: UpdateTaskDto = { title: 'Tarea editada', status: 2 };
+
+    service.update(999, dto).subscribe({
+      next: () => fail('se esperaba un error'),
+      error: (error: Error) => {
+        expect(error.message).toBe('El recurso solicitado no existe.');
+      }
+    });
+
+    const req = httpMock.expectOne(`${apiUrl}/999`);
+    req.flush(
+      { success: false, message: 'Tarea no encontrada' },
+      { status: 404, statusText: 'Not Found' }
     );
   });
 });

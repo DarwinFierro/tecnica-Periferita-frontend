@@ -3,7 +3,9 @@
     <div class="modal-content">
       <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
         <div class="modal-header">
-          <h2 class="modal-title h5" id="taskFormModalLabel">Nueva tarea</h2>
+          <h2 class="modal-title h5" id="taskFormModalLabel">
+            {{ mode === 'edit' ? 'Editar tarea' : 'Nueva tarea' }}
+          </h2>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
         </div>
 
@@ -80,7 +82,7 @@
             @if (submitting) {
               <span class="spinner-border spinner-border-sm me-2" role="status"></span>
             }
-            Crear tarea
+            {{ mode === 'edit' ? 'Guardar cambios' : 'Crear tarea' }}
           </button>
         </div>
       </form>

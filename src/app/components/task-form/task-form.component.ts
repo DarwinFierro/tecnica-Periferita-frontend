@@ -7,6 +7,8 @@ import { TaskService } from '../../services/task.service';
 import { StatusService } from '../../services/status.service';
 import { Status, Task } from '../../models/task.model';
 
+type FormMode = 'create' | 'edit';
+
 @Component({
   selector: 'app-task-form',
   standalone: true,
@@ -14,8 +16,11 @@ import { Status, Task } from '../../models/task.model';
   templateUrl: './task-form.component.html'
 })
 export class TaskFormComponent implements OnInit {
-  @Output() created = new EventEmitter<Task>();
+  @Output() saved = new EventEmitter<Task>();
   @ViewChild('modalRef') modalRef!: ElementRef<HTMLDivElement>;
+
+  mode: FormMode = 'create';
+  private editingTaskId: number | null = null;
 
   statusOptions: Status[] = [];
   statusLoadError: string | null = null;
@@ -39,7 +44,9 @@ export class TaskFormComponent implements OnInit {
     this.statusService.getAll().subscribe({
       next: (statuses) => {
         this.statusOptions = statuses;
-        this.form.patchValue({ status: statuses[0]?.id ?? null });
+        if (this.mode === 'create') {
+          this.form.patchValue({ status: statuses[0]?.id ?? null });
+        }
       },
       error: (error: Error) => {
         this.statusLoadError = error.message;
@@ -59,6 +66,27 @@ export class TaskFormComponent implements OnInit {
     return this.form.controls.status;
   }
 
+  /** Abre el modal en modo creación, con el formulario limpio. */
+  openForCreate(): void {
+    this.mode = 'create';
+    this.editingTaskId = null;
+    this.errorMessage = null;
+    this.resetForm();
+  }
+
+  /** Abre el modal en modo edición, precargando los datos de la tarea. */
+  openForEdit(task: Task): void {
+    this.mode = 'edit';
+    this.editingTaskId = task.id;
+    this.errorMessage = null;
+    this.form.reset({
+      title: task.title,
+      description: task.description ?? '',
+      status: task.status
+    });
+    this.showModal();
+  }
+
   onSubmit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
@@ -69,33 +97,40 @@ export class TaskFormComponent implements OnInit {
     this.errorMessage = null;
 
     const { title, description, status } = this.form.getRawValue();
+    const dto = {
+      title: title!.trim(),
+      description: description?.trim() || undefined,
+      status: status!
+    };
 
-    this.taskService
-      .create({
-        title: title!.trim(),
-        description: description?.trim() || undefined,
-        status: status!
-      })
-      .subscribe({
-        next: (task) => {
-          this.created.emit(task);
-          this.submitting = false;
-          this.resetForm();
-          this.closeModal();
-        },
-        error: (error: Error) => {
-          this.errorMessage = error.message;
-          this.submitting = false;
-        }
-      });
+    const request$ =
+      this.mode === 'edit' && this.editingTaskId !== null
+        ? this.taskService.update(this.editingTaskId, dto)
+        : this.taskService.create(dto);
+
+    request$.subscribe({
+      next: (task) => {
+        this.saved.emit(task);
+        this.submitting = false;
+        this.openForCreate();
+        this.closeModal();
+      },
+      error: (error: Error) => {
+        this.errorMessage = error.message;
+        this.submitting = false;
+      }
+    });
   }
 
   private resetForm(): void {
     this.form.reset({ title: '', description: '', status: this.statusOptions[0]?.id ?? null });
   }
 
+  private showModal(): void {
+    Modal.getOrCreateInstance(this.modalRef.nativeElement).show();
+  }
+
   private closeModal(): void {
-    const modal = Modal.getOrCreateInstance(this.modalRef.nativeElement);
-    modal.hide();
+    Modal.getOrCreateInstance(this.modalRef.nativeElement).hide();
   }
 }

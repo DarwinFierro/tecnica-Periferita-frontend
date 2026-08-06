@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { Task } from '../../models/task.model';
@@ -13,4 +13,6 @@ export class TaskTableComponent {
   @Input() tasks: Task[] = [];
   @Input() loading = false;
   @Input() errorMessage: string | null = null;
+
+  @Output() edit = new EventEmitter<Task>();
 }

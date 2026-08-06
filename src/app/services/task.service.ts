@@ -3,7 +3,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, map } from 'rxjs';
 
 import { environment } from '../../environments/environment';
-import { ApiResponse, CreateTaskDto, Task } from '../models/task.model';
+import { ApiResponse, CreateTaskDto, Task, UpdateTaskDto } from '../models/task.model';
 import { mapHttpError } from '../utils/http-error.util';
 
 @Injectable({
@@ -30,6 +30,13 @@ export class TaskService {
 
   create(dto: CreateTaskDto): Observable<Task> {
     return this.http.post<ApiResponse<Task>>(this.apiUrl, dto).pipe(
+      map((response) => response.data),
+      catchError((error: HttpErrorResponse) => mapHttpError(error))
+    );
+  }
+
+  update(id: number, dto: UpdateTaskDto): Observable<Task> {
+    return this.http.put<ApiResponse<Task>>(`${this.apiUrl}/${id}`, dto).pipe(
       map((response) => response.data),
       catchError((error: HttpErrorResponse) => mapHttpError(error))
     );
