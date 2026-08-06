@@ -1,8 +1,9 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 
 import { TaskService } from '../../services/task.service';
+import { StatusService } from '../../services/status.service';
 import { AlertService } from '../../services/alert.service';
-import { Task } from '../../models/task.model';
+import { Status, Task } from '../../models/task.model';
 import { TaskTableComponent } from '../task-table/task-table.component';
 import { TaskFormComponent } from '../task-form/task-form.component';
 
@@ -16,16 +17,19 @@ export class TaskListComponent implements OnInit {
   @ViewChild(TaskFormComponent) taskForm!: TaskFormComponent;
 
   tasks: Task[] = [];
+  statuses: Status[] = [];
   loading = false;
   errorMessage: string | null = null;
 
   constructor(
     private taskService: TaskService,
+    private statusService: StatusService,
     private alertService: AlertService
   ) {}
 
   ngOnInit(): void {
     this.loadTasks();
+    this.loadStatuses();
   }
 
   loadTasks(): void {
@@ -40,6 +44,14 @@ export class TaskListComponent implements OnInit {
       error: (error: Error) => {
         this.errorMessage = error.message;
         this.loading = false;
+      }
+    });
+  }
+
+  loadStatuses(): void {
+    this.statusService.getAll().subscribe({
+      next: (statuses) => {
+        this.statuses = statuses;
       }
     });
   }

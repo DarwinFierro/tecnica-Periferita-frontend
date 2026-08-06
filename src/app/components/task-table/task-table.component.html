@@ -32,7 +32,7 @@
             <td>{{ task.id }}</td>
             <td>{{ task.title }}</td>
             <td>{{ task.description || '—' }}</td>
-            <td>{{ task.status }}</td>
+            <td>{{ getStatusName(task.status) }}</td>
             <td>{{ task.createdAt | date: 'short' }}</td>
             <td>{{ task.updatedAt | date: 'short' }}</td>
             <td class="text-end">

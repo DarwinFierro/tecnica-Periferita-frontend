@@ -28,7 +28,7 @@ describe('AppComponent', () => {
 
   function flushPendingRequests(): void {
     httpMock.expectOne(tasksUrl).flush({ success: true, message: 'OK', data: [] });
-    httpMock.expectOne(statusUrl).flush({ success: true, message: 'OK', data: [] });
+    httpMock.match(statusUrl).forEach((req) => req.flush({ success: true, message: 'OK', data: [] }));
   }
 
   it('should create the app', () => {

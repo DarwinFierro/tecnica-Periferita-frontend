@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-import { Task } from '../../models/task.model';
+import { Status, Task } from '../../models/task.model';
 import { AlertService } from '../../services/alert.service';
 
 @Component({
@@ -12,6 +12,7 @@ import { AlertService } from '../../services/alert.service';
 })
 export class TaskTableComponent {
   @Input() tasks: Task[] = [];
+  @Input() statuses: Status[] = [];
   @Input() loading = false;
   @Input() errorMessage: string | null = null;
 
@@ -19,6 +20,10 @@ export class TaskTableComponent {
   @Output() delete = new EventEmitter<Task>();
 
   constructor(private alertService: AlertService) {}
+
+  getStatusName(statusId: number): string {
+    return this.statuses.find((s) => s.id === statusId)?.name ?? String(statusId);
+  }
 
   onDeleteClick(task: Task): void {
     this.alertService
