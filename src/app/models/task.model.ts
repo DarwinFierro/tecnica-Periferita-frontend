@@ -15,3 +15,9 @@ export interface Task {
 export type CreateTaskDto = Pick<Task, 'title' | 'status'> & Partial<Pick<Task, 'description'>>;
 
 export type UpdateTaskDto = CreateTaskDto;
+
+export interface ApiResponse<T> {
+  success: boolean;
+  message: string;
+  data: T;
+}
